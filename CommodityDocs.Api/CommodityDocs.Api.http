@@ -1,6 +1,57 @@
-@CommodityDocs.Api_HostAddress = http://localhost:5229
+@HostAddress = http://localhost:62683
 
-GET {{CommodityDocs.Api_HostAddress}}/weatherforecast/
+## Get OpenAPI specs
+GET {{HostAddress}}/openapi/v1.json
 Accept: application/json
 
-###
+### Get all indexed documents
+GET {{HostAddress}}/api/documents
+Accept: application/json
+
+### Upload a PDF document
+POST {{HostAddress}}/api/documents
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="grain.pdf"
+Content-Type: application/pdf
+
+< ../docs/grain.pdf
+--boundary--
+
+### Upload two files (expect 400: "One file must be uploaded.")
+POST {{HostAddress}}/api/documents
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file1"; filename="a.pdf"
+Content-Type: application/pdf
+
+< ../docs/grain.pdf
+--boundary
+Content-Disposition: form-data; name="file2"; filename="b.pdf"
+Content-Type: application/pdf
+
+< ../docs/grain.pdf
+--boundary--
+
+
+### Upload a non-PDF file (expect 400: "Only PDF files are supported.")
+POST {{HostAddress}}/api/documents
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="notes.txt"
+Content-Type: text/plain
+
+hello
+--boundary--
+
+### Ask a question about the indexed documents
+POST {{HostAddress}}/api/chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "What is the delivery period for the wheat contract?"
+}

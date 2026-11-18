@@ -12,12 +12,12 @@ public class ChatEndpoint : Ep.Req<ChatRequest>.Res<ChatResponse>
     {
         Post("/api/chat");
         AllowAnonymous();
-        Summary(s => s.Summary = "Chat with the assistant regarding the indexed documents");
+        Summary(s => s.Summary = "Ask the assistant a question about the indexed documents");
     }
 
     public override async Task HandleAsync(ChatRequest req, CancellationToken ct)
     {
-        // TODO: implement asking to AI regarding documents:
+        // TODO: implement AI answers to questions about the documents:
         // embed the question -> search -> threshold -> prompt -> model
         await Send.OkAsync(new ChatResponse("", [], true), ct);
     }

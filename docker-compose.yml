@@ -1,0 +1,28 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: commoditydocs-db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    image: ${DOCKER_REGISTRY-}commoditydocsapi
+    container_name: commoditydocs-api
+    build:
+      context: .
+      dockerfile: CommodityDocs.Api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

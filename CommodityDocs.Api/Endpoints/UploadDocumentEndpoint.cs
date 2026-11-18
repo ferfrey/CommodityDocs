@@ -13,32 +13,32 @@ public class UploadDocumentEndpoint : Ep.NoReq.Res<UploadDocumentResponse>
         Post("/api/documents");
         AllowAnonymous();
         AllowFileUploads();
-        Summary(s => s.Summary = "Uploads a new document");
+        Summary(s => s.Summary = "Upload a new PDF document");
     }
 
     public override async Task HandleAsync(CancellationToken ct)
     {
         if (Files.Count != 1)
         {
-            ThrowError("One file must be updated.");
+            ThrowError("One file must be uploaded.");
         }
 
         var file = Files[0];
         if (file.Length == 0 || file.Length > MaxUploadBytes)
         {
-            AddError("File must be a PDF of up to 20MB.");
+            AddError("File must not be empty and must be 20MB or smaller.");
         }
 
         if (!string.Equals(Path.GetExtension(file.FileName), ".pdf", StringComparison.OrdinalIgnoreCase))
         {
-            AddError("Only pdfs are supported.");
+            AddError("Only PDF files are supported.");
         }
 
         ThrowIfAnyErrors();
 
         // TODO: implement ingestion functionality:
         // PDF -> text -> chunks -> embeddings -> database
-        // if same file is uploaded before, return AlreadyIndexed = true
+        // if the same file was uploaded before, return AlreadyIndexed = true
         await Send.OkAsync(new UploadDocumentResponse(Guid.Empty, 0, false), ct);
     }
 }
