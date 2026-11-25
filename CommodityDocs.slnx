@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="db/init.sql" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="../CommodityDocs.Tests/CommodityDocs.Tests.csproj" Id="16525e79-32f5-4f52-ba70-5fa351034f6b" />
   <Project Path="CommodityDocs.Api/CommodityDocs.Api.csproj" />
   <Project Path="docker-compose.dcproj">
     <Build />

@@ -9,9 +9,12 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_HTTPS_PORTS=8081
+      - ConnectionStrings__Postgres=Host=db;Port=5432;Database=commoditydocs;Username=postgres;Password=postgres
+      - AI__ChatDeployment=gpt-4.1-mini
+      - AI__EmbeddingDeployment=text-embedding-3-small
     ports:
-      - "8080"
-      - "8081"
+      - "5230:8080"
+      - "5231:8081"
     volumes:
       - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro

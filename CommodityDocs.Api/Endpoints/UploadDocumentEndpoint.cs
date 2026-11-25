@@ -1,10 +1,11 @@
-﻿using FastEndpoints;
+﻿using CommodityDocs.Api.Services;
+using FastEndpoints;
 
 namespace CommodityDocs.Api.Endpoints;
 
-public sealed record UploadDocumentResponse(Guid DocumentId, int ChunkCount, bool AlreadyIndexed);
+public sealed record UploadDocumentResponse(Guid DocumentId, bool AlreadyIndexed, int? ChunkCount);
 
-public class UploadDocumentEndpoint : Ep.NoReq.Res<UploadDocumentResponse>
+public class UploadDocumentEndpoint(IIngestionService ingestionService) : Ep.NoReq.Res<UploadDocumentResponse>
 {
     private const long MaxUploadBytes = 20 * 1024 * 1024; // 20 MB
 
@@ -36,9 +37,12 @@ public class UploadDocumentEndpoint : Ep.NoReq.Res<UploadDocumentResponse>
 
         ThrowIfAnyErrors();
 
-        // TODO: implement ingestion functionality:
-        // PDF -> text -> chunks -> embeddings -> database
-        // if the same file was uploaded before, return AlreadyIndexed = true
-        await Send.OkAsync(new UploadDocumentResponse(Guid.Empty, 0, false), ct);
+        await using var stream = file.OpenReadStream();
+        var result = await ingestionService.IngestAsync(stream, file.FileName, ct);
+
+        await Send.OkAsync(
+            new UploadDocumentResponse(result.DocumentId, result.AlreadyIndexed, result.ChunkCount),
+            ct
+        );
     }
 }

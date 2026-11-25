@@ -366,4 +366,4 @@ FodyWeavers.xsd
 TestResults/
 
 # App-related files
-data/*.pdf
+docs/*.pdf

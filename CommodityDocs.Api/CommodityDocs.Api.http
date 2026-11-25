@@ -1,4 +1,4 @@
-@HostAddress = http://localhost:62683
+@HostAddress = https://localhost:5231
 
 ## Get OpenAPI specs
 GET {{HostAddress}}/openapi/v1.json

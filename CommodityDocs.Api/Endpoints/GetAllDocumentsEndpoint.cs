@@ -1,11 +1,11 @@
-﻿using FastEndpoints;
+﻿using CommodityDocs.Api.Repositories;
+using FastEndpoints;
 
 namespace CommodityDocs.Api.Endpoints;
 
-public sealed record GetAllDocumentsResponse(DocumentDto[] Documents);
-public sealed record DocumentDto(Guid Id, string Title, DateTime CreatedAt, int ChunkCount);
+public sealed record GetAllDocumentsResponse(DocumentSummary[] Documents);
 
-public class GetAllDocumentsEndpoint : Ep.NoReq.Res<GetAllDocumentsResponse>
+public class GetAllDocumentsEndpoint(IDocumentsRepository documentsRepository) : Ep.NoReq.Res<GetAllDocumentsResponse>
 {
     public override void Configure()
     {
@@ -16,6 +16,8 @@ public class GetAllDocumentsEndpoint : Ep.NoReq.Res<GetAllDocumentsResponse>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        await Send.OkAsync(new GetAllDocumentsResponse([]), ct);
+        var documents = await documentsRepository.GetAllAsync(ct);
+
+        await Send.OkAsync(new GetAllDocumentsResponse(documents), ct);
     }
 }
