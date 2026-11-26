@@ -18,10 +18,12 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore
-        run: dotnet restore
+        run: |
+          dotnet restore CommodityDocs.Api/CommodityDocs.Api.csproj
+          dotnet restore CommodityDocs.Tests/CommodityDocs.Tests.csproj
 
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
+      - name: Build API
+        run: dotnet build CommodityDocs.Api/CommodityDocs.Api.csproj --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --verbosity normal
+        run: dotnet test CommodityDocs.Tests/CommodityDocs.Tests.csproj --no-restore --configuration Release --verbosity normal
