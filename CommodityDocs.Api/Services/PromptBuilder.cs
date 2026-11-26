@@ -22,7 +22,7 @@ public sealed class PromptBuilder : IPromptBuilder
         provided inside <context>.
 
         Rules:
-        - Use only facts stated in the sources. Do not use outside knowledge. Do not use, extrapolate
+        - Use only facts stated in the sources. Do not use outside knowledge. Do not extrapolate
         or forecast beyond what sources say.
         - After every claim, cite the source(s) it comes from with their number in square brackets, e.g. [1] or [2][3].
         Only cite numbers that exist in <context>.

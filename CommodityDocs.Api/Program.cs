@@ -89,7 +89,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
 app.UseFastEndpoints(c => c.Errors.UseProblemDetails());
 
 app.Run();

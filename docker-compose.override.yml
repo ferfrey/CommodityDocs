@@ -8,7 +8,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080
-      - ASPNETCORE_HTTPS_PORTS=8081
       - ConnectionStrings__Postgres=Host=db;Port=5432;Database=${POSTGRES_DB:-commoditydocs};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
       - AI__Endpoint=${AI_ENDPOINT:?Please set AI_ENDPOINT in .env}
       - AI__ApiKey=${AI_API_KEY:?Please set AI_API_KEY in .env}
@@ -18,11 +17,7 @@ services:
       - Chunking__OverlapChars=${CHUNKING_OVERLAP_CHARS:-200}
       - RAG__TopK=${RAG_TOPK:-5}
       - RAG__MinSimilarity=${RAG_MIN_SIMILARITY:-0.3}
+      - RAG__Temperature=${RAG_TEMPERATURE:-0.2}
+      - RAG__MaxOutputTokens=${RAG_MAX_OUTPUT_TOKENS:-800}
     ports:
       - "5230:8080"
-      - "5231:8081"
-    volumes:
-      - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
-      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
-      - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro

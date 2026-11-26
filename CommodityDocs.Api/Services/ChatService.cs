@@ -41,14 +41,19 @@ public sealed class ChatService(
             chatMessages,
             new ChatOptions
             {
-                Temperature = 0.2f,
-                MaxOutputTokens = 800,
+                Temperature = options.Value.Temperature,
+                MaxOutputTokens = options.Value.MaxOutputTokens,
             }, ct);
 
         var sources = relevant
             .Select((c, i) => new Source(i + 1, c.DocumentTitle, c.PageNumber, Math.Round(c.Similarity, 3)))
             .ToArray();
+        
+        if (response.Text.Contains(PromptBuilder.NoInformationAnswer))
+        {
+            return new AskResult(PromptBuilder.NoInformationAnswer, [], false);
+        }
 
-        return new AskResult(response.Text, sources, !response.Text.Contains(PromptBuilder.NoInformationAnswer));
+        return new AskResult(response.Text, sources, true);
     }
 }
