@@ -11,9 +11,16 @@ Ask questions about USDA commodity market reports and get answers grounded in th
 - connect to azure openai to generate embeddings
 - ingestion step: pdf -> chunks -> embeddings -> postgres
 
+## Production concerns/future work:
+- per-user document permissions: store who owns each file and filter access by user
+- per-user rate limits
+- evals
+- log token usage
+- authenticate to Azure OpenAI using Entra Id instead of Api Key
+
 ## Future work:
-- per-user document permissions, rate limits, evals, Azure OpenAI auth (Entra ID vs Api key)
 - documents may contain tables with data, evaluate how to ingest them into the model: tool calling?
+	- embeddings are bad to query exact numbers.
 
 ## Built with:
 - ASP.NET Core
@@ -29,8 +36,9 @@ Ask questions about USDA commodity market reports and get answers grounded in th
 **Prerequisites:** .NET 10 SDK, Docker
 
 1. Download a report (see Data source)
-2. Run the application `docker compose u -d`
-3. Use the `CommodityDocs.Api\CommodityDocs.Api.http` file to consume the APIs
+2. Configure your  `.env` file, use `.env.example` as a template
+3. Run the application `docker compose u -d`
+4. Use the `CommodityDocs.Api\CommodityDocs.Api.http` file to consume the APIs
 
 ## Data source:
 [Grain: World Markets and Trade](https://www.fas.usda.gov/data/grain-world-markets-and-trade), published monthly by the USDA Foreign Agricultural Service. U.S. government work, in the public domain. Reports are downloaded from the official source and are not stored in this repository.

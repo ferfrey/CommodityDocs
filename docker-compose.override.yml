@@ -1,17 +1,21 @@
 services:
   db:
     environment:
-      POSTGRES_DB: commoditydocs
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-commoditydocs}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
   api:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_HTTPS_PORTS=8081
-      - ConnectionStrings__Postgres=Host=db;Port=5432;Database=commoditydocs;Username=postgres;Password=postgres
-      - AI__ChatDeployment=gpt-4.1-mini
-      - AI__EmbeddingDeployment=text-embedding-3-small
+      - ConnectionStrings__Postgres=Host=db;Port=5432;Database=${POSTGRES_DB:-commoditydocs};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - AI__Endpoint=${AI_ENDPOINT:?Please set AI_ENDPOINT in .env}
+      - AI__ApiKey=${AI_API_KEY:?Please set AI_API_KEY in .env}
+      - AI__ChatDeployment=${AI_CHAT_DEPLOYMENT:-gpt-4.1-mini}
+      - AI__EmbeddingDeployment=${AI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
+      - Chunking__MaxChars=${CHUNKING_MAX_CHARS:-1500}
+      - Chunking__OverlapChars=${CHUNKING_OVERLAP_CHARS:-200}
     ports:
       - "5230:8080"
       - "5231:8081"

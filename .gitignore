@@ -366,4 +366,6 @@ FodyWeavers.xsd
 TestResults/
 
 # App-related files
+.env
+!.env.example
 docs/*.pdf
