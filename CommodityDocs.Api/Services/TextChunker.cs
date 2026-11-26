@@ -1,4 +1,5 @@
 ﻿using CommodityDocs.Api.Options;
+using Microsoft.Extensions.Options;
 using System.Text.RegularExpressions;
 
 namespace CommodityDocs.Api.Services;
@@ -18,13 +19,14 @@ public sealed partial class TextChunker : ITextChunker
     private static readonly char[] Separators = [' ', '\n'];
     private readonly ChunkingOptions _options;
 
-    public TextChunker(ChunkingOptions options)
+    public TextChunker(IOptions<ChunkingOptions> options)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.MaxChars);
-        ArgumentOutOfRangeException.ThrowIfNegative(options.OverlapChars);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(options.OverlapChars, options.MaxChars);
+        ArgumentNullException.ThrowIfNull(options.Value);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Value.MaxChars);
+        ArgumentOutOfRangeException.ThrowIfNegative(options.Value.OverlapChars);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(options.Value.OverlapChars, options.Value.MaxChars);
 
-        _options = options;
+        _options = options.Value;
     }
 
     public IReadOnlyList<TextChunk> Chunk(IReadOnlyList<PageText> pages)

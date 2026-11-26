@@ -1,12 +1,13 @@
-﻿using FastEndpoints;
+﻿using CommodityDocs.Api.Services;
+using FastEndpoints;
+using Source = CommodityDocs.Api.Services.Source;
 
 namespace CommodityDocs.Api.Endpoints;
 
 public sealed record ChatRequest(string Question);
 public sealed record ChatResponse(string Answer, IReadOnlyList<Source> Sources, bool Answered);
-public sealed record Source(int Id, string DocumentTitle, int PageNumber, double Similarity);
 
-public class ChatEndpoint : Ep.Req<ChatRequest>.Res<ChatResponse>
+public class ChatEndpoint(IChatService chatService) : Ep.Req<ChatRequest>.Res<ChatResponse>
 {
     public override void Configure()
     {
@@ -17,8 +18,14 @@ public class ChatEndpoint : Ep.Req<ChatRequest>.Res<ChatResponse>
 
     public override async Task HandleAsync(ChatRequest req, CancellationToken ct)
     {
-        // TODO: implement AI answers to questions about the documents:
+        if (string.IsNullOrWhiteSpace(req.Question) || req.Question.Length > 1000)
+        {
+            ThrowError("Questions must be between 1 and 1000 characters.");
+        }
+
         // embed the question -> search -> threshold -> prompt -> model
-        await Send.OkAsync(new ChatResponse("", [], true), ct);
+        var result = await chatService.AskAsync(req.Question, ct);
+
+        await Send.OkAsync(new ChatResponse(result.Answer, result.Sources, result.Answered), ct);
     }
 }

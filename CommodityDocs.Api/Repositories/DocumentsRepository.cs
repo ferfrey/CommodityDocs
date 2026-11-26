@@ -8,7 +8,7 @@ public interface IDocumentsRepository
 {
     Task<Guid?> GetByHashAsync(string contentHash, CancellationToken ct);
 
-    Task<DocumentSummary[]> GetAllAsync(CancellationToken ct);
+    Task<IReadOnlyList<DocumentSummary>> GetAllAsync(CancellationToken ct);
 
     Task<Guid> InsertDocumentAsync(Document document, CancellationToken ct);
 }
@@ -21,7 +21,7 @@ public sealed record DocumentChunk(int Index, int PageNumber, string Content, Ve
 
 public sealed class DocumentsRepository(NpgsqlDataSource dataSource) : IDocumentsRepository
 {
-    public async Task<DocumentSummary[]> GetAllAsync(CancellationToken ct)
+    public async Task<IReadOnlyList<DocumentSummary>> GetAllAsync(CancellationToken ct)
     {
         await using var conn = await dataSource.OpenConnectionAsync(ct);
         var result = await conn.QueryAsync<DocumentSummary>(
@@ -34,7 +34,7 @@ public sealed class DocumentsRepository(NpgsqlDataSource dataSource) : IDocument
             ",
             cancellationToken: ct));
 
-        return result.ToArray();
+        return result.ToList();
     }
 
     public async Task<Guid?> GetByHashAsync(string contentHash, CancellationToken ct)
@@ -77,6 +77,7 @@ public sealed class DocumentsRepository(NpgsqlDataSource dataSource) : IDocument
                 document.Title,
                 document.ContentHash,
             },
+            transaction,
             cancellationToken: ct));
 
         // insert chunks
@@ -96,6 +97,7 @@ public sealed class DocumentsRepository(NpgsqlDataSource dataSource) : IDocument
                 c.Content,
                 c.Embedding
             }),
+            transaction,
             cancellationToken: ct));
 
         await transaction.CommitAsync(ct);

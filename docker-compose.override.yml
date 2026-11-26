@@ -16,6 +16,8 @@ services:
       - AI__EmbeddingDeployment=${AI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
       - Chunking__MaxChars=${CHUNKING_MAX_CHARS:-1500}
       - Chunking__OverlapChars=${CHUNKING_OVERLAP_CHARS:-200}
+      - RAG__TopK=${RAG_TOPK:-5}
+      - RAG__MinSimilarity=${RAG_MIN_SIMILARITY:-0.3}
     ports:
       - "5230:8080"
       - "5231:8081"

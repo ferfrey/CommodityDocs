@@ -28,13 +28,18 @@ builder.Services.AddSingleton(_ =>
 builder.Services.AddOpenApi();
 builder.Services.AddFastEndpoints();
 // - app registrations
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IIngestionService, IngestionService>();
 builder.Services.AddSingleton<IPdfTextExtractor, PdfPigTextExtractor>();
 builder.Services.AddSingleton<ITextChunker, TextChunker>();
+builder.Services.AddSingleton<IPromptBuilder, PromptBuilder>();
 builder.Services.AddSingleton<IDocumentsRepository, DocumentsRepository>();
+builder.Services.AddSingleton<IChunkRepository, ChunkRepository>();
+
 // - app options
-builder.Services.AddSingleton(builder.Configuration.GetSection(ChunkingOptions.Key).Get<ChunkingOptions>() ?? new ChunkingOptions());
+builder.Services.Configure<ChunkingOptions>(builder.Configuration.GetSection(ChunkingOptions.Key));
 builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.Key));
+builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.Key));
 
 // - ai services
 builder.Services.AddSingleton(sp =>
@@ -52,6 +57,14 @@ builder.Services.AddSingleton(sp =>
     var client = sp.GetRequiredService<AzureOpenAIClient>();
     return client.GetEmbeddingClient(opt.EmbeddingDeployment)
         .AsIEmbeddingGenerator();
+});
+builder.Services.AddSingleton(sp =>
+{
+    var opt = sp.GetRequiredService<IOptions<AiOptions>>().Value;
+
+    var client = sp.GetRequiredService<AzureOpenAIClient>();
+    return client.GetChatClient(opt.ChatDeployment)
+        .AsIChatClient();
 });
 
 // Add problem details

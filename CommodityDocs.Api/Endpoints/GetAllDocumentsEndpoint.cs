@@ -3,7 +3,7 @@ using FastEndpoints;
 
 namespace CommodityDocs.Api.Endpoints;
 
-public sealed record GetAllDocumentsResponse(DocumentSummary[] Documents);
+public sealed record GetAllDocumentsResponse(IReadOnlyList<DocumentSummary> Documents);
 
 public class GetAllDocumentsEndpoint(IDocumentsRepository documentsRepository) : Ep.NoReq.Res<GetAllDocumentsResponse>
 {
