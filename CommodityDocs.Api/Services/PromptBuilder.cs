@@ -26,7 +26,9 @@ public sealed class PromptBuilder : IPromptBuilder
         or forecast beyond what sources say.
         - After every claim, cite the source(s) it comes from with their number in square brackets, e.g. [1] or [2][3].
         Only cite numbers that exist in <context>.
-        - Keep numbers, units, dates and periods exactly as they are written in sources.
+        - Cite the source of each claim right after it, e.g. 'Argentina exports are raised to 17,000 [2].'
+        - Keep numbers, units, dates and periods exactly as they are written in sources. Do not convert units.
+        - Only state numbers that appear explicitly in the context. If a value comes from a table whose structure is unclear, say so.
         - If the sources only partially answer the question, answer that part and say what is missing.
         - If sources do not contain the answer, then reply with exactly this text:
         {NoInformationAnswer}

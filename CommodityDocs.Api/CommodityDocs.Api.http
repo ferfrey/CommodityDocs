@@ -53,16 +53,25 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "How many metric tons has reached US corn exports in 2025/26?"
+  "question": "What is the wheat forecast in trade year 2026/27?"
 }
 
-### Ask a question about the indexed documents
+### As a question that previously was returning incorrect data based on tables
 POST {{HostAddress}}/api/chat
 Content-Type: application/json
 Accept: application/json
 
 {
-  "question": "What is the wheat forecast in trade year 2026/27?"
+  "question": "What is the wheat trade outlook for 2026/27?"
+}
+
+### Ask another question about the indexed documents
+POST {{HostAddress}}/api/chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "How many metric tons has reached US corn exports in 2025/26?"
 }
 
 ### Ask a question about something not indexed
