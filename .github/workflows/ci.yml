@@ -26,4 +26,4 @@ jobs:
         run: dotnet build CommodityDocs.Api/CommodityDocs.Api.csproj --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test CommodityDocs.Tests/CommodityDocs.Tests.csproj --no-restore --configuration Release --verbosity normal
+        run: dotnet test --project CommodityDocs.Tests/CommodityDocs.Tests.csproj --no-restore --configuration Release
