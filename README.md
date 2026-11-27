@@ -174,4 +174,4 @@ Charts are ignored during ingestion. A possible improvement is extracting chart 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE.md)
