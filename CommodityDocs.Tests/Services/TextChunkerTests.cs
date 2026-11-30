@@ -3,7 +3,7 @@ using CommodityDocs.Api.Services;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 
-namespace CommodityDocs.Tests;
+namespace CommodityDocs.Tests.Services;
 
 public class TextChunkerTests
 {
