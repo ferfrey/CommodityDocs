@@ -11,8 +11,8 @@ namespace CommodityDocs.Tests.Services;
 
 public class ChatServiceTests
 {
+    private static readonly CancellationToken CancellationToken = TestContext.Current.CancellationToken;
     private static readonly ReadOnlyMemory<float> QuestionVector = new[] { 0.1f, 0.2f, 0.3f };
-    private static readonly CancellationToken CancellationToken = CancellationToken.None;
     private static readonly string Question = "What's the wheat forecast for 2025/26?";
 
     private readonly IEmbeddingGenerator<string, Embedding<float>> _embeddings =
@@ -22,7 +22,7 @@ public class ChatServiceTests
     private readonly IPromptBuilder _promptBuilder = Substitute.For<IPromptBuilder>();
     private readonly IChatClient _chatClient = Substitute.For<IChatClient>();
     private readonly IReadOnlyList<ChatMessage> _messages = [new(ChatRole.User, "prompt")];
-    private readonly ChatService _chatService;
+    private readonly ChatService _target;
 
     private readonly RagOptions _ragOptions = new()
     {
@@ -40,7 +40,7 @@ public class ChatServiceTests
         _promptBuilder.Build(Arg.Any<string>(), Arg.Any<IReadOnlyList<Chunk>>())
             .Returns(_messages);
 
-        _chatService = new ChatService(_embeddings, _chunkRepository, _promptBuilder, Options.Create(_ragOptions), _chatClient);
+        _target = new ChatService(_embeddings, _chunkRepository, _promptBuilder, Options.Create(_ragOptions), _chatClient);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class ChatServiceTests
         var irrelevantChunk = CreateChunk(0.1);
         GivenChunks(irrelevantChunk);
 
-        var result = await _chatService.AskAsync(Question, CancellationToken);
+        var result = await _target.AskAsync(Question, CancellationToken);
 
         result.Answer.Should().Be(PromptBuilder.NoInformationAnswer);
         result.Sources.Should().BeEmpty();
@@ -65,7 +65,7 @@ public class ChatServiceTests
         var irrelevantChunk = CreateChunk(0.1);
         GivenChunks(irrelevantChunk);
 
-        await _chatService.AskAsync(Question, CancellationToken);
+        await _target.AskAsync(Question, CancellationToken);
 
         await _chunkRepository.Received(1).SearchSimilarAsync(
             Arg.Is<Vector>(v => v.Memory.ToArray().SequenceEqual(QuestionVector.ToArray())),
@@ -82,7 +82,7 @@ public class ChatServiceTests
         GivenChunks(irrelevantChunk, relevantChunk1, relevantChunk2);
         GivenModelAnswer();
 
-        await _chatService.AskAsync(Question, CancellationToken);
+        await _target.AskAsync(Question, CancellationToken);
 
         _promptBuilder.Received(1).Build(
             Question,
@@ -96,7 +96,7 @@ public class ChatServiceTests
         GivenChunks(CreateChunk(similarity: 0.8));
         GivenModelAnswer();
 
-        await _chatService.AskAsync(Question, CancellationToken);
+        await _target.AskAsync(Question, CancellationToken);
 
         await _chatClient.Received(1).GetResponseAsync(
             _messages,
@@ -110,7 +110,7 @@ public class ChatServiceTests
         GivenChunks(CreateChunk(similarity: 0.8));
         GivenModelAnswer(PromptBuilder.NoInformationAnswer);
 
-        var result = await _chatService.AskAsync(Question, CancellationToken);
+        var result = await _target.AskAsync(Question, CancellationToken);
 
         result.Answered.Should().BeFalse();
         result.Sources.Should().BeEmpty();
@@ -126,7 +126,7 @@ public class ChatServiceTests
         GivenChunks(chunk1, chunk2);
         GivenModelAnswer(modelAnswer);
 
-        var result = await _chatService.AskAsync(Question, CancellationToken);
+        var result = await _target.AskAsync(Question, CancellationToken);
 
         result.Answer.Should().Be(modelAnswer);
         result.Sources.Should().BeEqualTo(
@@ -143,7 +143,7 @@ public class ChatServiceTests
         GivenChunks(CreateChunk(0.4));
         GivenModelAnswer();
 
-        await _chatService.AskAsync(Question, ct);
+        await _target.AskAsync(Question, ct);
 
         await _embeddings.Received(1).GenerateAsync(
             Arg.Any<IEnumerable<string>>(),

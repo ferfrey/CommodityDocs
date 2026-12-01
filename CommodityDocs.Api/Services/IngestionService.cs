@@ -56,6 +56,11 @@ public sealed class IngestionService(
         foreach (var batch in chunks.Chunk(EmbeddingBatchSize))
         {
             var generated = await embeddings.GenerateAsync(batch.Select(b => b.Text), cancellationToken: ct);
+            if (generated.Count != batch.Length)
+            {
+                throw new InvalidOperationException($"Expected {batch.Length} embeddings but got {generated.Count}.");
+            }
+
             documentChunks.AddRange(
                 batch.Zip(
                     generated,
